@@ -1,0 +1,16 @@
+{
+  "name": "pixel-profile-readme",
+  "version": "1.0.0",
+  "description": "Pixel-art GitHub profile README generator",
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "preview": "node scripts/generate.mjs --mock --preview"
+  },
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "opentype.js": "^2.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "private": true,
+  "type": "module"
+}
