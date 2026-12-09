@@ -16,12 +16,12 @@
 
 <!-- PROJECTS:START -->
 <p align="left">
-  <a href="#"><img src="assets/project-1.svg" width="49%" alt="helio-core"></a>
-  <a href="#"><img src="assets/project-2.svg" width="49%" alt="rag_agentic"></a>
+  <a href="https://github.com/0xelfadl/helio-core"><img src="assets/project-1.svg" width="49%" alt="helio-core"></a>
+  <a href="https://github.com/0xelfadl/rag_agentic"><img src="assets/project-2.svg" width="49%" alt="rag_agentic"></a>
 </p>
 <p align="left">
-  <a href="#"><img src="assets/project-3.svg" width="49%" alt="systeme_de_vote_sur_la_blockchain"></a>
-  <a href="#"><img src="assets/project-4.svg" width="49%" alt="implementation-and-evaluation"></a>
+  <a href="https://github.com/0xelfadl/systeme_de_vote_sur_la_blockchain"><img src="assets/project-3.svg" width="49%" alt="systeme_de_vote_sur_la_blockchain"></a>
+  <a href="https://github.com/0xelfadl/implementation-and-evaluation-of-a-multifactor-authentication-system-MFA"><img src="assets/project-4.svg" width="49%" alt="implementation-and-evaluation-of-a-multifactor-authentication-system-MFA"></a>
 </p>
 <!-- PROJECTS:END -->
 
