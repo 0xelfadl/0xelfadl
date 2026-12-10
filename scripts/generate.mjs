@@ -6,6 +6,7 @@
 //   add --preview to also write preview.html (open it in a browser)
 
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderBanner } from './lib/banner.mjs';
@@ -25,7 +26,7 @@ const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 let data;
 if (args.has('--mock')) {
   data = mockProfile(config);
-  if (config.avatar) data.avatar = await loadAvatar(path.resolve(root, config.avatar));
+  if (config.avatar) data.avatar = await loadAvatar(path.resolve(root, config.avatar), config.avatarPixels ?? 32);
 } else {
   if (!token) {
     console.error('No GITHUB_TOKEN / GH_TOKEN set. Run with --mock to preview with sample data.');
@@ -53,8 +54,16 @@ for (let i = 0; i < data.projects.length; i += 2) {
 }
 const readmePath = path.join(root, 'README.md');
 const readme = fs.readFileSync(readmePath, 'utf8');
-const updated = readme.replace(/<!-- PROJECTS:START -->[\s\S]*?<!-- PROJECTS:END -->/,
-  `<!-- PROJECTS:START -->\n${rows.join('\n')}\n<!-- PROJECTS:END -->`);
+// Each image link gets ?v=<content hash>. GitHub caches images by URL, so a new hash
+// makes the updated cards show up right away instead of after the cache expires.
+const version = (file) => {
+  const f = path.join(assets, file);
+  return fs.existsSync(f) ? crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8) : '0';
+};
+const updated = readme
+  .replace(/<!-- PROJECTS:START -->[\s\S]*?<!-- PROJECTS:END -->/,
+    `<!-- PROJECTS:START -->\n${rows.join('\n')}\n<!-- PROJECTS:END -->`)
+  .replace(/src="assets\/([\w.-]+\.svg)(?:\?v=[\w]*)?"/g, (_, file) => `src="assets/${file}?v=${version(file)}"`);
 if (updated !== readme) fs.writeFileSync(readmePath, updated);
 
 if (args.has('--preview')) {

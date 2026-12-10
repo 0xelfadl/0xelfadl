@@ -22,7 +22,7 @@ const REPO_FIELDS = `name description stargazerCount url isFork isPrivate primar
 const MAIN_QUERY = `
 query($login: String!, $yearStart: DateTime!, $now: DateTime!) {
   user(login: $login) {
-    id login name bio url avatarUrl(size: 64)
+    id login name bio url avatarUrl(size: 256)
     followers { totalCount }
     repos: repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100, orderBy: {field: PUSHED_AT, direction: DESC}) {
       totalCount
@@ -49,8 +49,11 @@ query($login: String!, $id: ID!) {
   }`).join('\n')}
 }`;
 
-/** Download the avatar and shrink it to a tiny grid of hex colours (drawn as pixel art). */
-async function loadAvatar(urlOrPath, size = 28) {
+/**
+ * Load the avatar. Returns the original image as a data URI (for the sharp "photo" style)
+ * plus a tiny grid of hex colours (for the "pixel" style).
+ */
+async function loadAvatar(urlOrPath, size = 32) {
   try {
     let buf;
     if (/^https?:/.test(urlOrPath)) {
@@ -60,9 +63,9 @@ async function loadAvatar(urlOrPath, size = 28) {
     } else {
       buf = fs.readFileSync(urlOrPath);
     }
-    let img;
-    if (buf[0] === 0x89 && buf[1] === 0x50) img = PNG.sync.read(buf);
-    else if (buf[0] === 0xff && buf[1] === 0xd8) img = jpeg.decode(buf, { useTArray: true });
+    let img, mime;
+    if (buf[0] === 0x89 && buf[1] === 0x50) { img = PNG.sync.read(buf); mime = 'image/png'; }
+    else if (buf[0] === 0xff && buf[1] === 0xd8) { img = jpeg.decode(buf, { useTArray: true, maxMemoryUsageInMB: 1024 }); mime = 'image/jpeg'; }
     else throw new Error('avatar must be PNG or JPEG');
 
     // box-average downscale of a centred square crop, then quantise so neighbouring pixels merge
@@ -85,7 +88,7 @@ async function loadAvatar(urlOrPath, size = 28) {
         pixels.push(`#${hex(rr)}${hex(gg)}${hex(bb)}`);
       }
     }
-    return { w: size, h: size, pixels };
+    return { w: size, h: size, pixels, dataUri: `data:${mime};base64,${buf.toString('base64')}` };
   } catch (e) {
     console.warn(`! Could not load avatar (${e.message}); using a placeholder.`);
     return null;
@@ -164,7 +167,7 @@ export async function fetchProfile(config, token) {
     followers: user.followers.totalCount,
     publicRepos: user.repos.totalCount,
     stars,
-    avatar: await loadAvatar(config.avatar || user.avatarUrl),
+    avatar: await loadAvatar(config.avatar || user.avatarUrl, config.avatarPixels ?? 32),
     languages,
     projects,
     commits,

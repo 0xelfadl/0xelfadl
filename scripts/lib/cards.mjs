@@ -51,7 +51,10 @@ export function renderAbout(data, config) {
     `<text x="36" y="${metaY}" fill="${C.muted}" font-family="${FONT.mono}" font-size="13">${esc(meta)}</text>` +
     `<rect x="${avX - 5}" y="${avY - 5}" width="${av + 10}" height="${av + 10}" fill="#ffffff"/>` +
     `<rect x="${avX - 2}" y="${avY - 2}" width="${av + 4}" height="${av + 4}" fill="${C.card}"/>` +
-    `<g shape-rendering="crispEdges">${avatarPixels(data.avatar, avX, avY, av)}</g>`;
+    (config.avatarStyle !== 'pixel' && data.avatar?.dataUri
+      ? `<clipPath id="avatar"><rect x="${avX}" y="${avY}" width="${av}" height="${av}"/></clipPath>` +
+        `<image href="${data.avatar.dataUri}" x="${avX}" y="${avY}" width="${av}" height="${av}" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar)"/>`
+      : `<g shape-rendering="crispEdges">${avatarPixels(data.avatar, avX, avY, av)}</g>`);
   return svg(W, H, body, `About ${name}`);
 }
 
