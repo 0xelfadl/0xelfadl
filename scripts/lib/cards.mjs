@@ -1,6 +1,6 @@
 // About, stats, projects and activity cards.
 
-import { C, FONT, esc, truncate, wrap, pxText, pxWidth, svg, cardFrame, heading, hash, cells } from './theme.mjs';
+import { C, FONT, esc, truncate, wrap, pxText, pxWidth, svg, cardFrame, heading, hash, cells, soften } from './theme.mjs';
 
 const fmt = (n) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n));
 const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
@@ -68,7 +68,7 @@ export function renderStats(data) {
   const colW = (W - 40) / items.length;
   const body = cardFrame(W, H) + items.map(([v, label], i) => {
     const x = 36 + i * colW;
-    return pxText(v, x, 60, 54, C.text, { spacing: 1 }) + pxText(label.toUpperCase(), x, 86, 22, C.muted, { spacing: 1.5 });
+    return pxText(v, x, 60, 60, C.text, { spacing: 2 }) + pxText(label.toUpperCase(), x, 88, 24, C.muted, { spacing: 1.5 });
   }).join('');
   return svg(W, H, body, items.map(([v, l]) => `${v} ${l}`).join(', '));
 }
@@ -76,24 +76,19 @@ export function renderStats(data) {
 // ---------------------------------------------------------------- projects
 
 export function renderSectionTitle(label) {
-  const W = 800, H = 48, size = 34;
+  const W = 800, H = 48, size = 40;
   const text = `> ${label.toUpperCase()}`;
-  const tw = pxWidth(text, size) + (text.length - 1) * 1.5;
+  const tw = pxWidth(text, size, { spacing: 1 });
   return svg(W, H,
-    pxText(text, 2, 34, size, C.green, { spacing: 1.5 }) +
+    pxText(text, 2, 34, size, C.green, { spacing: 1 }) +
     `<line x1="${tw + 16}" y1="24" x2="${W - 2}" y2="24" stroke="${C.border}" stroke-width="2" stroke-dasharray="6 6"/>`,
     label);
 }
 
-const IDENTICON_PALETTES = [
-  ['#3f86d4', '#1b3150'], ['#5a9fe0', '#1d2f45'], ['#f2d24b', '#6a5f1f'],
-  ['#3fb950', '#173a22'], ['#b083f0', '#2f2450'], ['#ff7b72', '#4a1f1f'], ['#39c5cf', '#123c40'],
-];
-
 /** A symmetric 8x8 "space invader" generated from the repo name. */
 function identicon(name, x, y, size) {
   const h = hash(name);
-  const [fg, bg] = IDENTICON_PALETTES[h % IDENTICON_PALETTES.length];
+  const [fg, bg] = C.identicons[h % C.identicons.length];
   const n = 8, pad = size * 0.12, u = (size - pad * 2) / n;
   let bits = hash(name + '#bits');
   let bits2 = hash(name + '#more');
@@ -127,9 +122,9 @@ export function renderProjectCard(p) {
     `<text x="128" y="42" fill="${C.text}" font-family="${FONT.mono}" font-size="15" font-weight="700">${esc(truncate(p.name, 26))}</text>` +
     desc.map((l, i) => `<text x="128" y="${68 + i * 19}" fill="${C.muted}" font-family="${FONT.sans}" font-size="13.5">${esc(l)}</text>`).join('') +
     `<text x="22" y="134" fill="${C.green}" font-family="${FONT.sans}" font-size="16">★</text>` +
-    pxText(fmt(p.stars), 42, 134, 24, C.green) +
+    pxText(fmt(p.stars), 42, 135, 26, C.green) +
     (lang
-      ? `<rect x="${W - 20 - langW - 18}" y="122" width="12" height="12" rx="2" fill="${p.language.color || C.muted}"/>` +
+      ? `<rect x="${W - 20 - langW - 18}" y="122" width="12" height="12" rx="2" fill="${soften(p.language.color || C.muted)}"/>` +
         `<text x="${W - 20}" y="132" text-anchor="end" fill="${C.muted}" font-family="${FONT.mono}" font-size="12">${esc(lang)}</text>`
       : '');
   return svg(W, H, body, `${p.name}: ${p.description || ''}`);

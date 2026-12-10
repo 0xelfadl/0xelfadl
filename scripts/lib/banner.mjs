@@ -2,23 +2,11 @@
 // monitor scrolling your latest commits, a bookshelf (one book per language),
 // a ticking clock and a sleeping cat.
 
-import { C, FONT, esc, truncate, pxText, pxWidth, svg, cells } from './theme.mjs';
+import { B as P, FONT, esc, truncate, pxText, pxWidth, svg, cells, soften } from './theme.mjs';
 
 const W = 800, H = 400, FLOOR = 316;
 const r = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
 
-const P = {
-  wall: '#1b1f2e', wallStripe: '#20253a', baseboard: '#2a2234',
-  floor: '#4a3324', floorAlt: '#432e20', floorLine: '#36251a',
-  wood: '#6b4a33', woodLight: '#82593c', woodDark: '#4e3524',
-  sky: '#6ec1f7', skyLight: '#8fd0fa', frame: '#0e111b', sun: '#f8d74a', sunEdge: '#f1b93a',
-  cream: '#f3ead3', ink: '#1b1b1f',
-  metal: '#2b3142', metalLight: '#3b4259', screen: '#0a0e14',
-  term: '#56d364', termDim: '#3a9a4c', termWhite: '#e6edf3',
-  cat: '#e8913a', catDark: '#c0702a', catLight: '#f4b066',
-  leaf: '#3fb950', leafDark: '#2a7f37', pot: '#8a4b2f', potRim: '#a85d3b',
-  lamp: '#f2c94c', lampDark: '#c9a136', mug: '#d9d4c7',
-};
 
 function wall() {
   let s = r(0, 0, W, FLOOR, P.wall);
@@ -60,7 +48,7 @@ function windowPane() {
   s += cells([[sx + 6, sy, 24, 4], [sx + 2, sy + 4, 32, 4], [sx, sy + 8, 36, 12], [sx + 2, sy + 20, 32, 4], [sx + 6, sy + 24, 24, 4]], P.sun);
   s += cells([[sx + 2, sy + 20, 32, 4], [sx + 6, sy + 24, 24, 4]], P.sunEdge);
   // a cloud drifting across the window
-  const cloud = cells([[8, 0, 20, 6], [0, 6, 44, 8], [24, -4, 14, 4]], '#ffffff', 'opacity="0.95"');
+  const cloud = cells([[8, 0, 20, 6], [0, 6, 44, 8], [24, -4, 14, 4]], P.cloud, 'opacity="0.95"');
   s += `<g>${cloud}<animateTransform attributeName="transform" type="translate" values="${x - 60} ${y + 92}; ${x + w + 10} ${y + 92}" dur="38s" repeatCount="indefinite"/></g>`;
   s += `<g>${cloud}<animateTransform attributeName="transform" type="translate" values="${x - 60} ${y + 30}; ${x + w + 10} ${y + 30}" dur="52s" begin="-30s" repeatCount="indefinite"/></g>`;
   s += `</g>`;
@@ -70,11 +58,11 @@ function windowPane() {
 }
 
 function sign(name) {
-  const size = 42;
-  const tw = pxWidth(name, size) + (name.length - 1) * 2;
-  const w = Math.max(200, tw + 40), h = 50, x = 400 - w / 2 + 10, y = 34;
-  return r(x - 4, y - 4, w + 8, h + 8, P.ink) + r(x, y, w, h, P.cream) + r(x, y + h - 5, w, 5, '#ddd2b6') +
-    pxText(name, x + w / 2, y + 37, size, P.ink, { anchor: 'middle', spacing: 2 });
+  const size = 48;
+  const tw = pxWidth(name, size, { bold: true, spacing: 2 });
+  const w = Math.max(200, Math.round(tw) + 44), h = 50, x = Math.round(400 - w / 2 + 10), y = 34;
+  return r(x - 4, y - 4, w + 8, h + 8, P.ink) + r(x, y, w, h, P.cream) + r(x, y + h - 5, w, 5, P.creamShade) +
+    pxText(name, x + w / 2, y + 39, size, P.ink, { anchor: 'middle', spacing: 2, bold: true });
 }
 
 function clock() {
@@ -82,11 +70,11 @@ function clock() {
   let s = `<circle cx="${cx}" cy="${cy}" r="${R + 4}" fill="${P.ink}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${P.cream}"/>`;
   for (let i = 0; i < 12; i += 3) {
     const a = (i / 12) * Math.PI * 2;
-    s += r(Math.round(cx + Math.sin(a) * (R - 6)) - 2, Math.round(cy - Math.cos(a) * (R - 6)) - 2, 4, 4, '#b5ab92');
+    s += r(Math.round(cx + Math.sin(a) * (R - 6)) - 2, Math.round(cy - Math.cos(a) * (R - 6)) - 2, 4, 4, P.tick);
   }
   s += `<g>${r(cx - 2, cy - 13, 4, 15, P.ink)}<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="720s" repeatCount="indefinite"/></g>`;
   s += `<g>${r(cx - 1.5, cy - 20, 3, 22, P.ink)}<animateTransform attributeName="transform" type="rotate" from="90 ${cx} ${cy}" to="450 ${cx} ${cy}" dur="60s" repeatCount="indefinite"/></g>`;
-  s += r(cx - 3, cy - 3, 6, 6, '#c0392b');
+  s += r(cx - 3, cy - 3, 6, 6, P.pin);
   return s;
 }
 
@@ -101,7 +89,7 @@ function shelves(languages) {
   languages.forEach((lang, i) => {
     const bw = 13 + (i % 3) * 2;
     const bh = Math.round(30 + Math.min(1, lang.share * 2.2) * 26);
-    const color = lang.color || '#8b949e';
+    const color = soften(lang.color || '#8b949e', P.wall);
     s += `<g><title>${esc(lang.name)}</title>${r(bx, top - bh, bw, bh, color)}${r(bx, top - bh, bw, 3, '#ffffff', 'opacity="0.25"')}${r(bx + 2, top - bh + 10, bw - 4, 2, '#000000', 'opacity="0.25"')}${r(bx + 2, top - 14, bw - 4, 2, '#000000', 'opacity="0.25"')}${r(bx + bw - 3, top - bh, 3, bh, '#000000', 'opacity="0.2"')}</g>`;
     bx += bw + 3;
   });
@@ -134,7 +122,7 @@ function chair() {
   return r(x + 4, y - 40, 52, 34, P.metal) + r(x + 4, y - 40, 52, 4, P.metalLight) +
     r(x + 27, y - 6, 6, 6, P.metal) + r(x, y, 60, 10, P.metal) + r(x, y, 60, 3, P.metalLight) +
     r(x + 27, y + 10, 6, 30, P.metal) + r(x + 6, y + 40, 48, 5, P.metal) +
-    r(x + 4, y + 45, 6, 5, '#111') + r(x + 27, y + 45, 6, 5, '#111') + r(x + 50, y + 45, 6, 5, '#111');
+    r(x + 4, y + 45, 6, 5, P.tyre) + r(x + 27, y + 45, 6, 5, P.tyre) + r(x + 50, y + 45, 6, 5, P.tyre);
 }
 
 function lamp() {
@@ -149,7 +137,7 @@ function monitor(commits, user) {
   const x = 300, y = 98, w = 220, h = 130;
   const sx = x + 8, sy = y + 8, sw = w - 16, sh = h - 18;
   let s = r(x + w / 2 - 10, y + h, 20, 10, P.metal) + r(x + w / 2 - 36, y + h + 8, 72, 4, P.metalLight);
-  s += r(x, y, w, h, P.metal) + r(x, y, w, 3, P.metalLight) + r(x + w - 14, y + h - 8, 6, 3, P.term);
+  s += r(x, y, w, h, P.metal) + r(x, y, w, 3, P.metalLight) + r(x + w - 14, y + h - 8, 6, 3, P.led);
   s += r(sx, sy, sw, sh, P.screen);
 
   // terminal: "$ git log --oneline" followed by recent commits, scrolling one line at a time
@@ -174,9 +162,9 @@ function monitor(commits, user) {
 
 function mug() {
   const x = 520, y = 212;
-  let s = r(x, y, 20, 24, P.mug) + r(x + 20, y + 5, 6, 4, P.mug) + r(x + 24, y + 5, 4, 12, P.mug) + r(x + 20, y + 15, 6, 3, P.mug) + r(x, y, 20, 4, '#5b3a29');
+  let s = r(x, y, 20, 24, P.mug) + r(x + 20, y + 5, 6, 4, P.mug) + r(x + 24, y + 5, 4, 12, P.mug) + r(x + 20, y + 15, 6, 3, P.mug) + r(x, y, 20, 4, P.coffee);
   // steam
-  const steam = (dx, delay) => `<g opacity="0">${cells([[x + dx, y - 10, 3, 4], [x + dx + 3, y - 14, 3, 4], [x + dx, y - 18, 3, 4]], '#c9d1d9')}<animate attributeName="opacity" values="0;0.6;0" dur="3s" begin="${delay}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 2;0 -6" dur="3s" begin="${delay}s" repeatCount="indefinite"/></g>`;
+  const steam = (dx, delay) => `<g opacity="0">${cells([[x + dx, y - 10, 3, 4], [x + dx + 3, y - 14, 3, 4], [x + dx, y - 18, 3, 4]], P.steam)}<animate attributeName="opacity" values="0;0.6;0" dur="3s" begin="${delay}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 2;0 -6" dur="3s" begin="${delay}s" repeatCount="indefinite"/></g>`;
   return s + steam(5, 0) + steam(11, 1.5);
 }
 
@@ -191,14 +179,14 @@ function cat() {
   // head
   const hx = x + 54, hy = y - 4;
   s += cells([[hx, hy + 6, 30, 28], [hx + 2, hy, 7, 7], [hx + 21, hy, 7, 7]], P.cat);
-  s += cells([[hx + 4, hy + 2, 3, 4], [hx + 23, hy + 2, 3, 4]], '#f6a7a0');
+  s += cells([[hx + 4, hy + 2, 3, 4], [hx + 23, hy + 2, 3, 4]], P.catPink);
   s += cells([[hx + 5, hy + 16, 7, 2], [hx + 18, hy + 16, 7, 2], [hx + 13, hy + 22, 4, 3]], P.ink);
   s += cells([[hx + 2, hy + 28, 10, 6], [hx + 18, hy + 28, 10, 6]], P.catLight);
   // floating z's
-  const z = (dx, size, delay) => `<g opacity="0">${pxText('z', hx + 30 + dx, hy - 6, size, '#8b949e')}` +
+  const z = (dx, size, delay) => `<g opacity="0">${pxText('z', hx + 30 + dx, hy - 6, size, P.zzz)}` +
     `<animate attributeName="opacity" values="0;0.9;0" dur="4.5s" begin="${delay}s" repeatCount="indefinite"/>` +
     `<animateTransform attributeName="transform" type="translate" values="0 0;10 -34" dur="4.5s" begin="${delay}s" repeatCount="indefinite"/></g>`;
-  s += z(0, 18, 0) + z(6, 24, 1.5) + z(12, 30, 3);
+  s += z(0, 20, 0) + z(6, 26, 1.5) + z(12, 32, 3);
   return s;
 }
 

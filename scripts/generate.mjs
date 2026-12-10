@@ -12,11 +12,12 @@ import { renderBanner } from './lib/banner.mjs';
 import { renderAbout, renderStats, renderSectionTitle, renderProjectCard, renderActivity } from './lib/cards.mjs';
 import { fetchProfile, loadAvatar } from './lib/github.mjs';
 import { mockProfile } from './lib/mock.mjs';
-import { esc } from './lib/theme.mjs';
+import { esc, setTheme } from './lib/theme.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
 const config = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'));
+setTheme(config.theme || 'soft');
 const assets = path.join(root, 'assets');
 fs.mkdirSync(assets, { recursive: true });
 

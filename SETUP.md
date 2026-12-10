@@ -21,6 +21,7 @@ The workflow runs on every push, so the first push already builds your real card
 | `username` | Your GitHub login. |
 | `displayName` | Name on the About card. |
 | `bannerName` | Text on the sign in the banner. |
+| `theme` | `"soft"` (default, low-contrast and easy on the eyes) or `"github"` (GitHub's own dark colours, higher contrast). |
 | `bio` | About-card text. Set to `null` to use your GitHub bio. |
 | `avatar` | `null` uses your GitHub avatar. Or a path in the repo, e.g. `"me.png"` (PNG or JPEG). |
 | `projects` | Repo names to show, e.g. `["helio-core", "rag_agentic"]`. Empty = your pinned repos (or most-starred). |
@@ -43,4 +44,4 @@ GH_TOKEN=ghp_xxx npm run build   # your real data
 - Only **public** repos are read, so private repo names and commit messages never show up on the monitor.
 - With the default `GITHUB_TOKEN`, the stats and activity grid count public contributions. To include private contribution *counts*, create a fine-grained or classic personal access token (no extra scopes needed), add it as a repo secret named `PROFILE_TOKEN`, and turn on "Include private contributions on my profile" in your GitHub profile settings.
 - All text in the pixel font is converted to vector outlines, and the avatar is drawn as pixel squares. That's on purpose: GitHub blocks web fonts and embedded images inside README SVGs.
-- The pixel font is VT323 (SIL Open Font License, see `fonts/OFL.txt`).
+- The pixel font is Jersey 10 (SIL Open Font License, see `fonts/OFL.txt`).
