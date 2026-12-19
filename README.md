@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/0xelfadl"><img src="assets/banner.svg?v=e60b4563" width="100%" alt="Pixel-art room: a desk with a monitor scrolling my latest commits, a bookshelf and a sleeping cat"></a>
+  <a href="https://github.com/0xelfadl"><img src="assets/banner.svg?v=3f83a55c" width="100%" alt="Pixel-art room: a desk with a monitor scrolling my latest commits, a bookshelf and a sleeping cat"></a>
 </p>
 
 <p><sub>The monitor scrolls my latest commits; the shelf holds a book for each language I write.</sub></p>
@@ -8,7 +8,7 @@
 
 <img src="assets/about.svg?v=3f45419e" width="100%" alt="About Hamza EL Fadl">
 
-<img src="assets/stats.svg?v=bd34cb11" width="100%" alt="GitHub stats">
+<img src="assets/stats.svg?v=4445b94c" width="100%" alt="GitHub stats">
 
 <br>
 
@@ -25,4 +25,4 @@
 </p>
 <!-- PROJECTS:END -->
 
-<img src="assets/activity.svg?v=73c47ea7" width="100%" alt="Contribution activity">
+<img src="assets/activity.svg?v=1d8495d8" width="100%" alt="Contribution activity">
