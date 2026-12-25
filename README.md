@@ -25,4 +25,4 @@
 </p>
 <!-- PROJECTS:END -->
 
-<img src="assets/activity.svg?v=bcd31e05" width="100%" alt="Contribution activity">
+<img src="assets/activity.svg?v=6b90e80d" width="100%" alt="Contribution activity">
