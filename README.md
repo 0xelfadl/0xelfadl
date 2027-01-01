@@ -8,7 +8,7 @@
 
 <img src="assets/about.svg?v=3f45419e" width="100%" alt="About Hamza EL Fadl">
 
-<img src="assets/stats.svg?v=4445b94c" width="100%" alt="GitHub stats">
+<img src="assets/stats.svg?v=d420c67e" width="100%" alt="GitHub stats">
 
 <br>
 
@@ -25,4 +25,4 @@
 </p>
 <!-- PROJECTS:END -->
 
-<img src="assets/activity.svg?v=55190943" width="100%" alt="Contribution activity">
+<img src="assets/activity.svg?v=ff0da112" width="100%" alt="Contribution activity">
